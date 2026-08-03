@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+logs
+*.log
+.env
+.env.*
+.cache
+server/uploads
+client/dist
+client/node_modules
+server/node_modules
