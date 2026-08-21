@@ -25,7 +25,7 @@ export const SocketProvider = ({ children }) => {
 
     const s = io(SOCKET_HOST || undefined, {
       withCredentials: true,
-      transports: ["websocket", "polling"],
+      transports: ["websocket"],
     });
     socket.current = s;
     setSocketInstance(s);

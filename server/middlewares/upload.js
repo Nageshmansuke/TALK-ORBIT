@@ -5,9 +5,9 @@ import config from "../config/index.js";
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     if (file.fieldname === "profile-image" || file.fieldname === "group-image") {
-      cb(null, "uploads/profiles/");
+      cb(null, `${config.uploadRoot}/profiles/`);
     } else {
-      cb(null, "uploads/files/");
+      cb(null, `${config.uploadRoot}/files/`);
     }
   },
   filename: (req, file, cb) => {

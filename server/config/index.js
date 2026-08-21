@@ -1,6 +1,8 @@
 import dotenv from "dotenv";
 dotenv.config();
 
+const isVercel = Boolean(process.env.VERCEL);
+
 export const config = {
   port: process.env.PORT || 8747,
   databaseUrl: process.env.DATABASE_URL || process.env.DATABSE_URL,
@@ -9,6 +11,8 @@ export const config = {
   origin: process.env.ORIGIN || "http://localhost:5173",
   nodeEnv: process.env.NODE_ENV || "development",
   isProd: process.env.NODE_ENV === "production",
+  isVercel,
+  uploadRoot: isVercel ? "/tmp/uploads" : "uploads",
   accessTokenTtl: "3d",
   refreshTokenTtl: "30d",
   accessTokenMaxAge: 3 * 24 * 60 * 60 * 1000,

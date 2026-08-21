@@ -4,7 +4,6 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import path from "path";
-import { fileURLToPath } from "url";
 import fs from "fs";
 
 import authRoutes from "./routes/AuthRoutes.js";
@@ -20,11 +19,15 @@ import { errorHandler, notFound } from "./utils/errors.js";
 
 dotenv.config();
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-["uploads", "uploads/profiles", "uploads/files"].forEach((dir) => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-});
+[config.uploadRoot, `${config.uploadRoot}/profiles`, `${config.uploadRoot}/files`].forEach(
+  (dir) => {
+    try {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    } catch (err) {
+      console.warn(`Could not create ${dir}:`, err.message);
+    }
+  }
+);
 
 const app = express();
 
@@ -50,8 +53,8 @@ app.use(cookieParser());
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
-app.use("/uploads/profiles", express.static(path.join(__dirname, "uploads/profiles")));
-app.use("/uploads/files", express.static(path.join(__dirname, "uploads/files")));
+app.use("/uploads/profiles", express.static(path.join(config.uploadRoot, "profiles")));
+app.use("/uploads/files", express.static(path.join(config.uploadRoot, "files")));
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, status: "ok", time: new Date().toISOString() });
