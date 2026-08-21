@@ -1,7 +1,7 @@
 import http from "node:http";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import app from "../app.js";
+import app from "../express-app.js";
 
 let server;
 

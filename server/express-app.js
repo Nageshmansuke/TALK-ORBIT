@@ -16,6 +16,7 @@ import callRoutes from "./routes/CallRoutes.js";
 import config from "./config/index.js";
 import { globalLimiter } from "./middlewares/rateLimit.js";
 import { errorHandler, notFound } from "./utils/errors.js";
+import { ensureDb } from "./connect-db.js";
 
 dotenv.config();
 
@@ -27,6 +28,14 @@ dotenv.config();
       console.warn(`Could not create ${dir}:`, err.message);
     }
   }
+);
+
+const allowedOrigins = new Set(
+  [config.origin, "http://localhost:5173", "http://localhost:8080"]
+    .filter(Boolean)
+    .flatMap((value) => value.split(","))
+    .map((value) => value.trim())
+    .filter(Boolean)
 );
 
 const app = express();
@@ -42,7 +51,13 @@ app.use(
 
 app.use(
   cors({
-    origin: config.origin,
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.has(origin) || origin.endsWith(".vercel.app")) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     credentials: true,
   })
@@ -57,9 +72,15 @@ app.use("/uploads/profiles", express.static(path.join(config.uploadRoot, "profil
 app.use("/uploads/files", express.static(path.join(config.uploadRoot, "files")));
 
 app.get("/api/health", (req, res) => {
-  res.json({ success: true, status: "ok", time: new Date().toISOString() });
+  res.json({
+    success: true,
+    status: "ok",
+    time: new Date().toISOString(),
+    db: req.app.get("mongooseReady") || false,
+  });
 });
 
+app.use(ensureDb);
 app.use("/api/auth", authRoutes);
 app.use("/api/contacts", contactsRoutes);
 app.use("/api/messages", messagesRoutes);
