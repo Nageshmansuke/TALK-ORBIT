@@ -4,6 +4,7 @@ import { HOST } from "./constants";
 const apiClient = axios.create({
   baseURL: HOST || undefined,
   withCredentials: true,
+  timeout: 20000,
 });
 
 apiClient.interceptors.response.use(

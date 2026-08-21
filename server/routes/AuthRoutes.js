@@ -13,6 +13,7 @@ import {
   verifyEmail,
   changePassword,
   getUserById,
+  socketToken,
 } from "../controllers/AuthController.js";
 import { verifyToken } from "../middlewares/AuthMiddleware.js";
 import { upload } from "../middlewares/upload.js";
@@ -28,6 +29,7 @@ authRoutes.post("/reset-password", authLimiter, resetPassword);
 authRoutes.post("/verify-email", verifyEmail);
 authRoutes.post("/logout", verifyToken, logout);
 authRoutes.get("/userinfo", verifyToken, getUserInfo);
+authRoutes.get("/socket-token", verifyToken, socketToken);
 authRoutes.get("/user/:id", verifyToken, getUserById);
 authRoutes.post("/update-profile", verifyToken, updateProfile);
 authRoutes.post("/change-password", verifyToken, changePassword);

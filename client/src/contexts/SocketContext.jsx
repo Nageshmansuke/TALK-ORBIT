@@ -1,8 +1,9 @@
-import { SOCKET_HOST } from "@/lib/constants";
+import { SOCKET_HOST, SOCKET_TOKEN_ROUTE } from "@/lib/constants";
 import { useAppStore } from "@/store";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { toast } from "sonner";
+import apiClient from "@/lib/api-client";
 
 const SocketContext = createContext(null);
 
@@ -26,6 +27,12 @@ export const SocketProvider = ({ children }) => {
     const s = io(SOCKET_HOST || undefined, {
       withCredentials: true,
       transports: ["websocket"],
+      auth: (cb) => {
+        apiClient
+          .get(SOCKET_TOKEN_ROUTE)
+          .then(({ data }) => cb({ token: data?.token }))
+          .catch(() => cb({}));
+      },
     });
     socket.current = s;
     setSocketInstance(s);

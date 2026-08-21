@@ -95,6 +95,13 @@ export const getUserInfo = asyncHandler(async (req, res) => {
   return res.status(200).json(sanitizeUser(userData));
 });
 
+export const socketToken = asyncHandler(async (req, res) => {
+  return res.status(200).json({
+    success: true,
+    token: createAccessToken(req.userEmail, req.userId),
+  });
+});
+
 export const getUserById = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id).select(
     "-password -emailVerificationToken -passwordResetToken -friendRequests"

@@ -10,6 +10,7 @@ import Profile from "@/pages/profile";
 import Chat from "@/pages/chat";
 import Auth from "@/pages/auth";
 import Settings from "@/pages/settings";
+import About from "@/pages/about";
 import apiClient from "@/lib/api-client";
 import { GET_USERINFO_ROUTE } from "@/lib/constants";
 import { useAppStore } from "@/store";
@@ -30,57 +31,56 @@ const AuthRoute = ({ children }) => {
 };
 
 const LoadingScreen = () => (
-  <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-background">
-    <AmbientBackground />
+  <div className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-background">
+    <AmbientBackground intensity="subtle" />
     <motion.div
-      className="relative z-10 flex flex-col items-center gap-6"
-      initial={{ opacity: 0, y: 12 }}
+      className="relative z-10 flex flex-col items-center gap-5"
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
     >
       <Logo size="lg" />
-      <div className="flex items-center gap-1.5" aria-label="Loading">
-        {[0, 1, 2].map((i) => (
-          <motion.span
-            key={i}
-            className="h-2 w-2 rounded-full bg-primary"
-            animate={{ y: [0, -8, 0], opacity: [0.4, 1, 0.4] }}
-            transition={{ duration: 0.8, repeat: Infinity, delay: i * 0.15 }}
-          />
-        ))}
+      <div className="h-0.5 w-28 overflow-hidden rounded-full bg-secondary" aria-label="Loading">
+        <motion.div
+          className="h-full w-1/2 rounded-full bg-primary"
+          animate={{ x: ["-100%", "200%"] }}
+          transition={{ duration: 1.1, repeat: Infinity, ease: "easeInOut" }}
+        />
       </div>
-      <p className="text-sm text-muted-foreground tracking-wide">Connecting your orbit…</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+        Connecting
+      </p>
     </motion.div>
   </div>
 );
 
 function App() {
-  const { userInfo, setUserInfo } = useAppStore();
+  const { setUserInfo } = useAppStore();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     const getUserData = async () => {
       try {
         const response = await apiClient.get(GET_USERINFO_ROUTE, {
           withCredentials: true,
         });
-        if (response.status === 200 && response.data.id) {
+        if (!cancelled && response.status === 200 && response.data.id) {
           setUserInfo(response.data);
-        } else {
-          setUserInfo(undefined);
         }
       } catch {
-        setUserInfo(undefined);
+        /* not signed in */
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    if (!userInfo) {
-      getUserData();
-    } else {
-      setLoading(false);
-    }
-  }, [userInfo, setUserInfo]);
+    getUserData();
+    return () => {
+      cancelled = true;
+    };
+  }, [setUserInfo]);
 
   if (loading) {
     return <LoadingScreen />;
@@ -90,6 +90,7 @@ function App() {
     <Router>
       <CallOverlay />
       <Routes>
+        <Route path="/about" element={<About />} />
         <Route
           path="/auth"
           element={
