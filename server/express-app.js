@@ -16,7 +16,7 @@ import callRoutes from "./routes/CallRoutes.js";
 import config from "./config/index.js";
 import { globalLimiter } from "./middlewares/rateLimit.js";
 import { errorHandler, notFound } from "./utils/errors.js";
-import { ensureDb } from "./connect-db.js";
+import { connectDb, ensureDb } from "./connect-db.js";
 
 dotenv.config();
 
@@ -71,12 +71,20 @@ app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use("/uploads/profiles", express.static(path.join(config.uploadRoot, "profiles")));
 app.use("/uploads/files", express.static(path.join(config.uploadRoot, "files")));
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
+  try {
+    await connectDb();
+    app.set("mongooseReady", true);
+  } catch (err) {
+    app.set("mongooseReady", false);
+    console.error("Health DB check failed:", err.message);
+  }
+
   res.json({
     success: true,
     status: "ok",
     time: new Date().toISOString(),
-    db: req.app.get("mongooseReady") || false,
+    db: Boolean(app.get("mongooseReady")),
   });
 });
 

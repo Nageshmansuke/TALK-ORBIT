@@ -10,7 +10,7 @@ export const config = {
   jwtRefreshKey: process.env.JWT_REFRESH_KEY || `${process.env.JWT_KEY}_refresh`,
   origin: process.env.ORIGIN || "http://localhost:5173",
   nodeEnv: process.env.NODE_ENV || "development",
-  isProd: process.env.NODE_ENV === "production",
+  isProd: process.env.NODE_ENV === "production" || isVercel,
   isVercel,
   uploadRoot: isVercel ? "/tmp/uploads" : "uploads",
   accessTokenTtl: "3d",
