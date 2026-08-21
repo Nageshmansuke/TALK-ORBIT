@@ -1,3 +1,4 @@
+import express from "express";
 import http from "http";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
@@ -5,6 +6,8 @@ import app from "./express-app.js";
 import setupSocket from "./socket.js";
 import config from "./config/index.js";
 import { connectDb } from "./connect-db.js";
+
+void express;
 
 dotenv.config();
 
