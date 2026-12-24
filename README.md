@@ -16,8 +16,7 @@ TalkOrbit is a production-oriented full-stack chat application with direct messa
 
 ## Quick start
 
-1. Copy [
-.env.example](.env.example) to your production or local environment file.
+1. Create a `.env` file with the variables listed in [ENVIRONMENT.md](ENVIRONMENT.md).
 2. Install dependencies in `client` and `server`.
 3. Start MongoDB or use Docker Compose.
 4. Run the backend and frontend in development, or use `docker compose up -d --build`.
